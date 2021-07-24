@@ -4,7 +4,6 @@
 
 With the advent of technology, medical sciences have also seen an advancement and improvement from the traditional approaches used in various fields. Histopathology is yet another field which has been, and can be further benefitted from the technology. Traditionally, after the slide development the pathologists were required to look at each of the slides individually in order to diagnose. But now, using Volume Rendering techniques, one could generate a 3 dimensional model of the tissue using the slides enabling better histopathologic analysis.
 
----
 
 # Goal 🚀
 
@@ -26,13 +25,11 @@ We aim to create an application which provides a user with the following functio
     1. When we stack multiple slides, it is important to understand which section of each slide corresponds to a section in another. 
     2. Furthermore, two slides created from the same tissue may not be aligned from corner to corner so it is important to correct such misalignments
 
----
 
 # Source Code
 
 [agam-kashyap/3Dhistopathology](https://github.com/agam-kashyap/3Dhistopathology)
 
----
 
 # Installation Guide on Ubuntu
 
@@ -64,7 +61,7 @@ Ensure the ubuntu version supports Qt
 
 1. 
 
----
+
 
 # Building Custom Processors and Modules
 
@@ -75,7 +72,7 @@ Ensure the ubuntu version supports Qt
 
     Ensure that there are no circular dependency - if Module A has dependency on Module B, Module B can not have a dependency on Module A. It expects the dependency graph to be a DAG.
 
----
+
 
 # Current Network and Part of Goal Achieved ✅
 
@@ -461,7 +458,6 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 
 [agam-kashyap/3Dhistopathology](https://github.com/agam-kashyap/3Dhistopathology/blob/master/modules/basegl/src/processors/volumeslicegl.cpp)
 
----
 
 # Helpful Resources
 
@@ -469,7 +465,7 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 
 [Helpful Research Publications](https://agam-kashyap.notion.site/220228ab28064293a1f9d1214b37c03d?v=e474fafd74944dcb8d8bcb550b1f85eb)
 
----
+
 
 # Possible Further approaches and developments
 
