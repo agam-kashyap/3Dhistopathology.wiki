@@ -92,7 +92,7 @@ Currently a user gets the following features:
 
     A **Threshold** property lets the user selects a radius around the mouse-click from which to capture unique colors.
 
-![Color Selection GIF](https://i.ibb.co/YjfXHBt/color-selection.gif)
+![Color Selection GIF](color-selection.gif)
 
     Selecting the required colors and removing the rest to render only the cells
 
