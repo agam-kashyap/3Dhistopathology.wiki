@@ -465,9 +465,9 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 
 # Helpful Resources
 
-[Understanding Histopathology and Volume Rendering](https://www.notion.so/Understanding-Histopathology-and-Volume-Rendering-826c05252f5c4b18a46049654cde42fb)
+[Understanding Histopathology and Volume Rendering](https://agam-kashyap.notion.site/Understanding-Histopathology-and-Volume-Rendering-826c05252f5c4b18a46049654cde42fb)
 
-[Helpful Research Publications](https://www.notion.so/220228ab28064293a1f9d1214b37c03d)
+[Helpful Research Publications](https://agam-kashyap.notion.site/220228ab28064293a1f9d1214b37c03d?v=e474fafd74944dcb8d8bcb550b1f85eb)
 
 ---
 
