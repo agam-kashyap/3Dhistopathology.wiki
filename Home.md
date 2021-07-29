@@ -602,7 +602,6 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 
   1. Current code read only one WSI, it has to be modified to work for multiple WSIs.
 
-* 1. 
 
 ### Custom Image Stack Volume Processor - Multi
 
