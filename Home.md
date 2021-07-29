@@ -460,7 +460,7 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 
 
 
-### Custom Image Stack Volume Processor
+### Custom Image Stack Volume Processor-Single
 
 [Processor Code](https://github.com/agam-kashyap/3Dhistopathology/blob/master/modules/base/src/processors/customimagestackvolumeprocessor-single.cpp)
 
@@ -602,6 +602,35 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 
   1. Current code read only one WSI, it has to be modified to work for multiple WSIs.
 
+* 1. 
+
+### Custom Image Stack Volume Processor - Multi
+
+[Processor Code](https://github.com/agam-kashyap/3Dhistopathology/blob/master/modules/base/src/processors/customimagestackvolumeprocessor-multi.cpp)
+
++ Understanding the processor
+
+  This processor is another version of Custom Image Stack Volume Processor - Single. The goal was to enable a user to draw a rectangular region in a low resolution image and return a higher resolution section of that region.
+
+  As was explained in the above section, we are storing the required images and then reading them. So, it is clear that we can not use the same image file to achieve our goal. Hence, this processor required us to create two separate files.
+
+  *This is not the most efficient solution.* Due to the less efficient integration of Openslide with inviwo, we had to resort to this method. Once we are able to directly generate volume data from the WSI without a need for storing the images, the Processor will become much more efficient.
+
+  ```cpp
+  // SlideExtractor
+  start_x = inport_.getData()->at(0).x;
+  start_y = inport_.getData()->at(0).y;
+  
+  w = abs(inport_.getData()->at(0).x - inport_.getData()->at(1).x);
+  h = abs(inport_.getData()->at(0).y - inport_.getData()->at(2).y);
+  
+  w *= (dim_lvl0[0]/dim_lvlk[0]); // Mapping width to level 0
+  h *= (dim_lvl0[1]/dim_lvlk[1]); // Mapping height to level 0
+  if(w > 1920) w=1920;
+  if(h > 1080) w=1080;
+  ```
+
+------
 # Helpful Resources
 
 [Understanding Histopathology and Volume Rendering](https://agam-kashyap.notion.site/Understanding-Histopathology-and-Volume-Rendering-826c05252f5c4b18a46049654cde42fb)
