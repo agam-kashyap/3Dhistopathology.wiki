@@ -459,6 +459,149 @@ A better solution would be to explore the `VolumeSliceGL` processor. As can be s
 [agam-kashyap/3Dhistopathology](https://github.com/agam-kashyap/3Dhistopathology/blob/master/modules/basegl/src/processors/volumeslicegl.cpp)
 
 
+
+### Custom Image Stack Volume Processor
+
+[Processor Code](https://github.com/agam-kashyap/3Dhistopathology/blob/master/modules/base/src/processors/customimagestackvolumeprocessor-single.cpp)
+
+* Understanding Custom Image Stack Volume Processor
+
+  This processor is a modified version of ImageStackVolumeSource processor which is build by inviwo community.
+
+  The aim was to stack bunch of Whole Slide Image (WSI) and convert them into 3D Volume data. WSI images contains millions of pixels and have very high resolution image. These WSI can be as big as 10 GB, therefore stacking multiple such images is not feasible.
+
+  1. **How to load such big data then?**
+
+     We can't load such big data and we don't even need to! We will load only that portion which user want to see at a time. For normal screen resolution (1920,1080) is sufficient.
+
+     A file pattern property is used to fetch and store the location of WSIs present in local machine.
+
+     ```cpp
+     // Constructor
+     filePattern_("filePattern", "File Pattern", "####.svs", "")
+     addProperty(filePattern_);
+     filePattern_.onChange([&]() { isReady_.update(); });
+     auto image_paths = filePattern_.getFileList();
+     ```
+
+     These images are sent to `SlideExtractor(image_paths)`
+
+     ```cpp
+     // Process
+     CustomImageStackVolumeProcessorSingle::process() {
+       util::OnScopeExit guard{[&]() { outport_.setData(nullptr); }};
+       myFile.open(CustomImageStackVolumeProcessorSingle::IMG_PATH, std::ios_base::out | std::ios_base::binary);
+       myFile.close();
+       if (filePattern_.isModified() || reload_.isModified() || skipUnsupportedFiles_.isModified() || isRectanglePresent_.isModified() || level_.isModified() || coordinateX_.isModified() || coordinateY_.isModified()) {
+           myFile.open(CustomImageStackVolumeProcessorSingle::IMG_PATH, std::ios_base::out | std::ios_base::binary);
+           auto image_paths = filePattern_.getFileList();
+           std::cout << "Current image path is : " << image_paths[0] << std::endl;
+           SlideExtractor(image_paths[0]);
+           volume_ = load();
+           if (volume_) {
+               basis_.updateForNewEntity(*volume_, deserialized_);
+               information_.updateForNewVolume(*volume_, deserialized_);
+           }
+           deserialized_ = false;
+           myFile.close();
+       }
+     
+       if (volume_) {
+           basis_.updateEntity(*volume_);
+           information_.updateVolume(*volume_);
+       }
+       outport_.setData(volume_);
+       guard.release();
+     }
+     ```
+
+     `SlideExtractor()` uses openslide library helps us to extract a particular region of a data. Now, WSI has different levels of images, therefore user can choose a particular level (0 to MAX_LEVEL).
+
+     ```cpp
+     // SlideExtractor
+     void CustomImageStackVolumeProcessorSingle::SlideExtractor(std::string PATH){
+         // std::cout << "Image path is : "<< PATH << std::endl;
+         openslide_t* op = openslide_open(PATH.c_str());
+         int32_t level = level_.get();
+         int64_t dim_lvlk[2];
+         int64_t dim_lvl0[2];
+         level_.setMaxValue(openslide_get_level_count(op)-1); // Setting max value of level of a given WSI 
+     
+         if(op!=0)
+         {
+             openslide_get_level_dimensions(op,0,&dim_lvl0[0],&dim_lvl0[1]);
+             openslide_get_level_dimensions(op,level,&dim_lvlk[0],&dim_lvlk[1]);
+         }
+         else
+             std::cout << "Please enter a valid image path" << std::endl;
+     }
+     ```
+
+     Given a coordinates (top-left corner), level, width and height it can read pixel data of a rectangular cross-section.
+
+     ```cpp
+     // SlideExtractor
+     start_x=coordinateX_.get(),start_y=coordinateY_.get(),w=1920,h=1080;
+     uint32_t *dest = (uint32_t*)malloc(size_img);
+     start_x*=(dim_lvl0[0]/(float)dim_lvlk[0]); // Converting to level0 frame 
+     start_y*=(dim_lvl0[1]/(float)dim_lvlk[1]); // Converting to level0 frame 
+     
+     if(op!=0){
+             openslide_read_region(op,dest,floor(start_x),floor(start_y),level,w,h);
+             openslide_close(op);
+             std::cout << "in OP" << std::endl;
+     }
+     ```
+
+     RGB pixel data is calculated and is written to JPG file using TooJpeg Library.
+
+     ```cpp
+     int bytesperpixel=3;
+     auto pixels = new unsigned char[w*h*bytesperpixel];
+     
+     for (int y = 0; y < h; y++) {
+     for (int x = 0; x < w; x++) {
+         uint32_t argb = dest[y * w + x];
+         double red = (argb >> 16)& 0xff;
+         double green = (argb >> 8)& 0xff;
+         double blue = (argb >> 0)& 0xff;
+         // std::cout << red << " " << green << " " << blue << std::endl;
+         int offset = (y * w + x)*bytesperpixel;
+         pixels[offset]=red;
+         pixels[offset+1]=green;
+         pixels[offset+2]=blue;
+     }}
+     TooJpeg::writeJpeg(ImgOutput, pixels, w, h);
+     ```
+
+     These JPG images from different WSIs correspondingly are loaded and stacked together to convert into 3D volume data using `load()`. Refer Inviwo documentation for this.
+
+  2. **Features in Inviwo UI**
+
+     There are sliders for level (Level) and coordinates (PointerX, PointerY). Using these sliders, user can view particular region of 3D volume (Stacked WSIs) of given values of level and coordinates.
+
+     Whenever the level is changed, the old level coordinates has to mapped to new level coordinates.
+
+     ```cpp
+     if(level!=zoom_in){
+         std::cout << "Zoomed to level: " << level << std::endl;
+         std::cout << "Previous coordinates: " << start_x << " " << start_y << std::endl;
+         int64_t dim_lvl_prev[2];
+         openslide_get_level_dimensions(op,zoom_in,&dim_lvl_prev[0],&dim_lvl_prev[1]);
+         start_x*=(dim_lvlk[0]/(float)dim_lvl_prev[0]);
+         start_y*=(dim_lvlk[1]/(float)dim_lvl_prev[1]);
+         std::cout << "New coordinates: " << start_x << " " << start_y << std::endl;
+         zoom_in = level;
+         coordinateX_.set(start_x);
+         coordinateY_.set(start_y);
+         // std::cout << "Zoom value: " << zoom_in << std::endl;
+     }
+     ```
+
+* Things to do
+
+  1. Current code read only one WSI, it has to be modified to work for multiple WSIs.
+
 # Helpful Resources
 
 [Understanding Histopathology and Volume Rendering](https://agam-kashyap.notion.site/Understanding-Histopathology-and-Volume-Rendering-826c05252f5c4b18a46049654cde42fb)
