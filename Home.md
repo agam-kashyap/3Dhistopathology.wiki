@@ -59,7 +59,13 @@ Ensure the ubuntu version supports Qt
 
 ## Openslide Setup
 
-1. 
+1. Download the [openslide](https://openslide.org/download/) source code.
+2. Dependencies for openslide :
+   + OpenJPEG : `sudo apt install libopenjp2-7 libopenjp2-toollibopenjp2-7-dev`
+   + Cairo: `sudo apt install libcairo2-dev`
+   + GDK pixbuf:  `sudo apt install libgdk-pixbuf2.0-dev`
+   + Sqlite 3: `sudo apt-get install sqlite3 libsqlite3-dev`
+3. Go to the source code directory and execute `./configure` `make` `make install`
 
 
 
